@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>KOSKU Admin – Sistem Informasi Pembayaran Kos</title>
+  <meta name="description" content="Sistem Informasi Pembayaran Kos untuk Pemilik (Admin)">
+  <meta name="theme-color" content="#3730A3">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Tutup"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     LOGIN PAGE
+═══════════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-wrap">
+    <div class="login-art">
+      <img src="assets/img/login-illustration.svg" alt="Ilustrasi Kos">
+    </div>
+    <div class="login-card">
+      <div class="login-logo"><i class="ti ti-home-2"></i></div>
+      <div class="login-title">KOSKU Admin</div>
+      <div class="login-subtitle">Sistem Informasi Pembayaran Kos<br>Masuk sebagai Pemilik Kos</div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-wrap">
+          <i class="ti ti-user icon"></i>
+          <input class="form-control" id="login-user" type="text"
+                 placeholder="Username admin" autocomplete="username" value="admin">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <i class="ti ti-lock icon"></i>
+          <input class="form-control" id="login-pass" type="password"
+                 placeholder="Password" autocomplete="current-password" value="admin123">
+        </div>
+      </div>
+
+      <div class="flex-between mb3" style="font-size:12.5px">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-secondary)">
+          <input type="checkbox" checked> Ingat saya
+        </label>
+        <a href="#" onclick="toast('Hubungi administrator sistem untuk reset password.','info');return false">
+          Lupa password?
+        </a>
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-blk" onclick="doLogin()">
+        <i class="ti ti-login"></i> Masuk ke Sistem
+      </button>
+
+      <div class="login-footer mt2">
+        <i class="ti ti-shield-lock"></i> Sistem aman &amp; terenkripsi
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MOBILE TOP BAR
+═══════════════════════════════════════════════ -->
+<div class="mobile-bar" id="mobile-bar">
+  <div class="mobile-bar-brand">
+    <img src="assets/img/logo.svg" alt="KOSKU" style="height:24px">
+  </div>
+  <div class="mobile-bar-actions">
+    <button class="mobile-bar-btn" onclick="goPage('notif')" aria-label="Notifikasi">
+      <i class="ti ti-bell"></i>
+      <span class="nb" id="mobile-notif-badge">0</span>
+    </button>
+    <button class="mobile-bar-btn" onclick="openSidebar()" aria-label="Menu">
+      <i class="ti ti-menu-2"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR OVERLAY
+═══════════════════════════════════════════════ -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ═══════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════ -->
+<div class="shell" id="shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <img src="assets/img/logo.svg" alt="KOSKU Logo">
+      <button class="sidebar-close" id="sidebar-close-btn" onclick="closeSidebar()" aria-label="Tutup menu">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-body">
+      <div class="sidebar-label">Utama</div>
+      <div class="sidebar-item active" data-page="dashboard" onclick="goPage('dashboard')">
+        <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+      </div>
+
+      <div class="sidebar-label">Pengelolaan</div>
+      <div class="sidebar-item" data-page="penghuni" onclick="goPage('penghuni')">
+        <i class="ti ti-users"></i><span>Data Penghuni</span>
+      </div>
+      <div class="sidebar-item" data-page="kamar" onclick="goPage('kamar')">
+        <i class="ti ti-door"></i><span>Data Kamar</span>
+      </div>
+
+      <div class="sidebar-label">Pembayaran</div>
+      <div class="sidebar-item" data-page="cash" onclick="goPage('cash')">
+        <i class="ti ti-cash"></i><span>Input Cash</span>
+      </div>
+      <div class="sidebar-item" data-page="transfer" onclick="goPage('transfer')">
+        <i class="ti ti-transfer"></i><span>Verifikasi Transfer</span>
+        <span class="pill" id="pill-transfer" style="display:none">0</span>
+      </div>
+      <div class="sidebar-item" data-page="laporan" onclick="goPage('laporan')">
+        <i class="ti ti-report-analytics"></i><span>Laporan Bayar</span>
+      </div>
+      <div class="sidebar-item" data-page="tunggakan" onclick="goPage('tunggakan')">
+        <i class="ti ti-alert-circle"></i><span>Tunggakan</span>
+        <span class="pill" id="pill-tunggakan" style="display:none">0</span>
+      </div>
+
+      <div class="sidebar-label">Penghuni</div>
+      <div class="sidebar-item" data-page="keluar" onclick="goPage('keluar')">
+        <i class="ti ti-door-exit"></i><span>Data Keluar</span>
+      </div>
+      <div class="sidebar-item" data-page="pindah" onclick="goPage('pindah')">
+        <i class="ti ti-arrows-transfer-down"></i><span>Proses Keluar</span>
+      </div>
+
+      <div class="sidebar-label">Sistem</div>
+      <div class="sidebar-item" data-page="notif" onclick="goPage('notif')">
+        <i class="ti ti-bell"></i><span>Notifikasi</span>
+        <span class="pill" id="pill-notif" style="display:none">0</span>
+      </div>
+      <div class="sidebar-item" data-page="profil" onclick="goPage('profil')">
+        <i class="ti ti-user-circle"></i><span>Profil Saya</span>
+      </div>
+      <div class="sidebar-item" data-page="pengaturan" onclick="goPage('pengaturan')">
+        <i class="ti ti-settings"></i><span>Pengaturan</span>
+      </div>
+      <div class="sidebar-item" data-page="infobayar" onclick="goPage('infobayar')">
+        <i class="ti ti-credit-card"></i><span>Info Pembayaran</span>
+      </div>
+      <div class="sidebar-item" data-page="peraturan" onclick="goPage('peraturan')">
+        <i class="ti ti-clipboard-list"></i><span>Peraturan Kos</span>
+      </div>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-item danger" onclick="doLogout()">
+        <i class="ti ti-logout"></i><span>Logout</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+
+    <!-- Desktop Topbar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="goPage('notif')" title="Notifikasi" aria-label="Notifikasi">
+          <i class="ti ti-bell"></i>
+          <span class="nb" id="topbar-notif-badge" style="display:none">0</span>
+        </button>
+        <div class="topbar-user" onclick="goPage('profil')" title="Profil saya">
+          <div class="avatar" id="topbar-avatar" style="background:#4F46E5;width:30px;height:30px;font-size:11px">?</div>
+          <div>
+            <div class="topbar-user-name" id="topbar-user-name">Pemilik Kos</div>
+            <div class="topbar-user-role">Admin</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="content">
+
+      <!-- ══════════════════════════════════════
+           1. DASHBOARD
+      ══════════════════════════════════════ -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- Stat Cards -->
+        <div class="g4 mb3">
+          <div class="stat-card">
+            <div class="stat-row">
+              <div>
+                <div class="stat-label">Total Penghuni</div>
+                <div class="stat-num" id="dash-stat-penghuni">0</div>
+                <div class="stat-sub">Penghuni aktif</div>
+              </div>
+              <div class="stat-icon" style="background:#EDE9FE;color:#5B21B6">
+                <i class="ti ti-users"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-row">
+              <div>
+                <div class="stat-label">Kamar Terisi</div>
+                <div class="stat-num" id="dash-stat-kamar">0</div>
+                <div class="stat-sub">Dari total kamar</div>
+              </div>
+              <div class="stat-icon" style="background:#DBEAFE;color:#1E40AF">
+                <i class="ti ti-door"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-row">
+              <div>
+                <div class="stat-label">Kamar Kosong</div>
+                <div class="stat-num" id="dash-stat-kosong">0</div>
+                <div class="stat-sub">Siap disewakan</div>
+              </div>
+              <div class="stat-icon" style="background:#FEF3C7;color:#92400E">
+                <i class="ti ti-door-off"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-row">
+              <div>
+                <div class="stat-label">Menunggak</div>
+                <div class="stat-num" id="dash-stat-tunggakan" style="color:#DC2626">0</div>
+                <div class="stat-sub">Penghuni</div>
+              </div>
+              <div class="stat-icon" style="background:#FEE2E2;color:#991B1B">
+                <i class="ti ti-alert-circle"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary + Notif -->
+        <div class="g2 mb3">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Ringkasan Pembayaran</div>
+              <span class="badge badge-blue" id="dash-bulan">–</span>
+            </div>
+            <div class="flex-center" style="gap:20px;flex-wrap:wrap">
+              <div class="donut-ring" id="dash-pct">–</div>
+              <div style="flex:1;min-width:140px">
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">
+                  Belum ada data pembayaran.<br>
+                  Mulai input pembayaran agar terlihat di sini.
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="goPage('laporan')">
+                  Lihat Laporan <i class="ti ti-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Aksi Cepat</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-primary" onclick="tambahPenghuni()">
+                <i class="ti ti-user-plus"></i> Tambah Penghuni Baru
+              </button>
+              <button class="btn btn-secondary" onclick="tambahKamar()">
+                <i class="ti ti-door-enter"></i> Tambah Kamar Baru
+              </button>
+              <button class="btn btn-secondary" onclick="goPage('cash')">
+                <i class="ti ti-cash"></i> Input Pembayaran Cash
+              </button>
+              <button class="btn btn-secondary" onclick="goPage('transfer')">
+                <i class="ti ti-transfer"></i> Verifikasi Transfer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transfer Pending -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Transfer Menunggu Verifikasi</div>
+            <button class="btn btn-sm btn-outline" onclick="goPage('transfer')">
+              Lihat Semua <i class="ti ti-arrow-right"></i>
+            </button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Nama Penghuni</th>
+                  <th>Kamar</th>
+                  <th>Jumlah</th>
+                  <th>Tanggal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-dash-transfer">
+                <tr>
+                  <td colspan="5" class="tbl-empty">
+                    <i class="ti ti-circle-check"></i>
+                    <p>Tidak ada transfer yang menunggu verifikasi.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /dashboard -->
+
+
+      <!-- ══════════════════════════════════════
+           2. DATA PENGHUNI
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-penghuni">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Data Penghuni</h2>
+            <p>Kelola seluruh penghuni kos aktif</p>
+          </div>
+          <div class="page-header-right">
+            <div class="input-wrap" style="min-width:200px">
+              <i class="ti ti-search icon"></i>
+              <input class="form-control" placeholder="Cari nama, kamar, HP…"
+                     oninput="filterPenghuni(this.value)">
+            </div>
+            <button class="btn btn-primary" onclick="tambahPenghuni()">
+              <i class="ti ti-plus"></i> Tambah Penghuni
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama Penghuni</th>
+                  <th>No. HP</th>
+                  <th>Kamar</th>
+                  <th>Tgl Masuk</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-penghuni">
+                <tr>
+                  <td colspan="7" class="tbl-empty">
+                    <i class="ti ti-users"></i>
+                    <p>Belum ada penghuni. Klik "Tambah Penghuni" untuk mulai.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /penghuni -->
+
+
+      <!-- ══════════════════════════════════════
+           3. DATA KAMAR
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-kamar">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Data Kamar</h2>
+            <p>Kelola kamar dan status hunian</p>
+          </div>
+          <div class="page-header-right">
+            <select class="form-control" style="width:140px" onchange="filterKamarStatus(this.value)">
+              <option value="">Semua Status</option>
+              <option value="Kosong">Kosong</option>
+              <option value="Terisi">Terisi</option>
+              <option value="Perbaikan">Perbaikan</option>
+            </select>
+            <button class="btn btn-primary" onclick="tambahKamar()">
+              <i class="ti ti-plus"></i> Tambah Kamar
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>No. Kamar</th>
+                  <th>Tipe</th>
+                  <th>Harga / Bulan</th>
+                  <th>Penghuni</th>
+                  <th>Fasilitas</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-kamar">
+                <tr>
+                  <td colspan="8" class="tbl-empty">
+                    <i class="ti ti-door"></i>
+                    <p>Belum ada kamar. Klik "Tambah Kamar" untuk mulai.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /kamar -->
+
+
+      <!-- ══════════════════════════════════════
+           4. INPUT CASH
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-cash">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Input Pembayaran Cash</h2>
+            <p>Catat pembayaran tunai dari penghuni</p>
+          </div>
+        </div>
+
+        <div class="g2" style="align-items:flex-start">
+          <!-- Form -->
+          <div class="card">
+            <div class="card-title">Form Pembayaran</div>
+
+            <div class="form-group">
+              <label class="form-label">Pilih Penghuni <span class="form-required">*</span></label>
+              <select class="form-control" id="cash-penghuni" onchange="onCashPenghuniChange()">
+                <option value="">-- Pilih Penghuni --</option>
+              </select>
+            </div>
+
+            <div class="g2">
+              <div class="form-group">
+                <label class="form-label">Kamar</label>
+                <input class="form-control" id="cash-kamar" readonly placeholder="Otomatis">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tagihan / Bulan</label>
+                <input class="form-control" id="cash-tagihan" readonly placeholder="Otomatis">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Bulan Pembayaran <span class="form-required">*</span></label>
+              <select class="form-control" id="cash-bulan"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Jumlah Bayar (Rp) <span class="form-required">*</span></label>
+              <input class="form-control" id="cash-bayar" type="number"
+                     placeholder="Masukkan nominal pembayaran" min="0">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tanggal Bayar <span class="form-required">*</span></label>
+              <input class="form-control" id="cash-tgl" type="date">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Keterangan</label>
+              <input class="form-control" id="cash-ket" placeholder="Keterangan opsional">
+            </div>
+
+            <div class="flex-end mt2">
+              <button class="btn btn-secondary" onclick="resetCashForm()">
+                <i class="ti ti-refresh"></i> Reset
+              </button>
+              <button class="btn btn-primary" onclick="saveCash()">
+                <i class="ti ti-check"></i> Simpan Pembayaran
+              </button>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div>
+            <div class="alert alert-info mb3">
+              <i class="ti ti-info-circle"></i>
+              <div>
+                <strong>Catatan:</strong> Pembayaran cash akan langsung dicatat sebagai
+                <strong>Lunas</strong>. Pastikan nominal sudah sesuai sebelum menyimpan.
+              </div>
+            </div>
+
+            <div class="card mb3">
+              <div class="card-title">Cara Menggunakan</div>
+              <ol style="padding-left:16px;font-size:13px;color:var(--text-secondary);line-height:2">
+                <li>Pilih penghuni dari daftar</li>
+                <li>Kamar dan tagihan terisi otomatis</li>
+                <li>Pilih bulan pembayaran</li>
+                <li>Isi jumlah yang diterima</li>
+                <li>Klik <strong>Simpan Pembayaran</strong></li>
+              </ol>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Belum Ada Penghuni?</div>
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">
+                Tambahkan data penghuni terlebih dahulu sebelum mencatat pembayaran.
+              </p>
+              <button class="btn btn-outline btn-blk" onclick="goPage('penghuni')">
+                <i class="ti ti-users"></i> Kelola Penghuni
+              </button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /cash -->
+
+
+      <!-- ══════════════════════════════════════
+           5. VERIFIKASI TRANSFER
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-transfer">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Verifikasi Transfer</h2>
+            <p>Periksa dan verifikasi bukti transfer dari penghuni</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="tambahTransfer()">
+              <i class="ti ti-plus"></i> Input Transfer Manual
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="g3 mb3">
+          <div class="stat-card" style="border-left:3px solid var(--warning)">
+            <div class="stat-label">Menunggu Verifikasi</div>
+            <div class="stat-num" id="tf-waiting">0</div>
+          </div>
+          <div class="stat-card" style="border-left:3px solid var(--success)">
+            <div class="stat-label">Terverifikasi</div>
+            <div class="stat-num" id="tf-verified" style="color:var(--success)">0</div>
+          </div>
+          <div class="stat-card" style="border-left:3px solid var(--danger)">
+            <div class="stat-label">Ditolak</div>
+            <div class="stat-num" id="tf-rejected" style="color:var(--danger)">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama Penghuni</th>
+                  <th>Kamar</th>
+                  <th>Bulan</th>
+                  <th>Jumlah</th>
+                  <th>Tanggal</th>
+                  <th>Bukti</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-transfer">
+                <tr>
+                  <td colspan="9" class="tbl-empty">
+                    <i class="ti ti-transfer"></i>
+                    <p>Belum ada data transfer.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /transfer -->
+
+
+      <!-- ══════════════════════════════════════
+           6. LAPORAN PEMBAYARAN
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-laporan">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Laporan Pembayaran</h2>
+            <p>Rekap seluruh transaksi pembayaran kos</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-secondary" onclick="toast('Fitur ekspor akan segera tersedia.','info')">
+              <i class="ti ti-file-spreadsheet"></i> Export Excel
+            </button>
+            <button class="btn btn-secondary" onclick="toast('Fitur cetak akan segera tersedia.','info')">
+              <i class="ti ti-printer"></i> Cetak
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="g3 mb3">
+          <div class="stat-card">
+            <div class="stat-label">Total Pemasukan</div>
+            <div class="stat-num" id="lap-total" style="font-size:20px;color:var(--primary)">Rp 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Jumlah Transaksi</div>
+            <div class="stat-num" id="lap-count">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Bulan Aktif</div>
+            <div class="stat-num" style="font-size:16px" id="lap-bulan-aktif">–</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama Penghuni</th>
+                  <th>Kamar</th>
+                  <th>Bulan</th>
+                  <th>Jumlah</th>
+                  <th>Metode</th>
+                  <th>Tanggal Bayar</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-laporan">
+                <tr>
+                  <td colspan="8" class="tbl-empty">
+                    <i class="ti ti-report"></i>
+                    <p>Belum ada transaksi. Data akan muncul setelah pembayaran dicatat.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /laporan -->
+
+
+      <!-- ══════════════════════════════════════
+           7. TUNGGAKAN
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-tunggakan">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Laporan Tunggakan</h2>
+            <p>Penghuni yang belum membayar</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-warning" onclick="kirimSemuaPengingat()">
+              <i class="ti ti-send"></i> Kirim Semua Pengingat
+            </button>
+          </div>
+        </div>
+
+        <div class="g2 mb3">
+          <div class="stat-card" style="border-left:3px solid var(--danger)">
+            <div class="stat-label">Total Tunggakan</div>
+            <div class="stat-num" id="tgg-total" style="color:var(--danger)">Rp 0</div>
+          </div>
+          <div class="stat-card" style="border-left:3px solid var(--danger)">
+            <div class="stat-label">Penghuni Menunggak</div>
+            <div class="stat-num" id="tgg-count">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama Penghuni</th>
+                  <th>Kamar</th>
+                  <th>Tunggakan</th>
+                  <th>Est. Denda</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tunggakan">
+                <tr>
+                  <td colspan="6" class="tbl-empty">
+                    <i class="ti ti-circle-check"></i>
+                    <p>Tidak ada tunggakan. Semua penghuni sudah membayar. 🎉</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /tunggakan -->
+
+
+      <!-- ══════════════════════════════════════
+           8. DATA PENGHUNI KELUAR
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-keluar">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Data Penghuni Keluar</h2>
+            <p>Riwayat penghuni yang sudah keluar dari kos</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama</th>
+                  <th>Kamar</th>
+                  <th>Tgl Masuk</th>
+                  <th>Tgl Keluar</th>
+                  <th>Alasan</th>
+                  <th>Kondisi Kamar</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-keluar">
+                <tr>
+                  <td colspan="8" class="tbl-empty">
+                    <i class="ti ti-door-exit"></i>
+                    <p>Belum ada data penghuni yang keluar.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /keluar -->
+
+
+      <!-- ══════════════════════════════════════
+           9. PROSES KELUAR / PINDAH
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-pindah">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Proses Keluar / Pindah Penghuni</h2>
+            <p>Catat penghuni yang akan meninggalkan kos</p>
+          </div>
+        </div>
+
+        <div class="g2" style="align-items:flex-start">
+          <!-- Form -->
+          <div class="card">
+            <div class="card-title">Form Pengeluaran Penghuni</div>
+
+            <div class="form-group">
+              <label class="form-label">Pilih Penghuni <span class="form-required">*</span></label>
+              <select class="form-control" id="pindah-penghuni" onchange="onPindahChange()">
+                <option value="">-- Pilih Penghuni --</option>
+              </select>
+            </div>
+
+            <div class="g2">
+              <div class="form-group">
+                <label class="form-label">Kamar</label>
+                <input class="form-control" id="pindah-kamar" readonly placeholder="Otomatis">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tanggal Masuk</label>
+                <input class="form-control" id="pindah-masuk" readonly placeholder="Otomatis">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tanggal Keluar <span class="form-required">*</span></label>
+              <input class="form-control" id="pindah-keluar" type="date">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Alasan Keluar <span class="form-required">*</span></label>
+              <select class="form-control" id="pindah-alasan">
+                <option>Pindah Kerja</option>
+                <option>Pulang Kampung</option>
+                <option>Alasan Ekonomi</option>
+                <option>Kerja Luar Kota</option>
+                <option>Menikah</option>
+                <option>Selesai Kontrak</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Kondisi Kamar Saat Keluar</label>
+              <select class="form-control" id="pindah-kondisi">
+                <option value="Baik">Baik – Tidak Ada Kerusakan</option>
+                <option value="Ada Kerusakan">Ada Kerusakan Ringan</option>
+                <option value="Perlu Perbaikan">Perlu Perbaikan Besar</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Catatan</label>
+              <textarea class="form-control" id="pindah-catatan" rows="2"
+                        placeholder="Catatan tambahan…"></textarea>
+            </div>
+
+            <div class="flex-end mt2">
+              <button class="btn btn-secondary" onclick="onPindahChange()">
+                <i class="ti ti-refresh"></i> Reset
+              </button>
+              <button class="btn btn-danger" onclick="savePindah()">
+                <i class="ti ti-door-exit"></i> Proses Keluar
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Panel -->
+          <div>
+            <div class="alert alert-warning mb3">
+              <i class="ti ti-alert-triangle"></i>
+              <div>
+                <strong>Perhatian!</strong> Proses keluar bersifat permanen.
+                Penghuni akan dihapus dari daftar aktif dan kamar akan dikosongkan.
+                Pastikan semua tunggakan sudah diselesaikan.
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Status Penghuni</div>
+              <div id="pindah-status">
+                <div class="empty-state">
+                  <i class="ti ti-user-question"></i>
+                  <p>Pilih penghuni terlebih dahulu untuk melihat status pembayaran.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /pindah -->
+
+
+      <!-- ══════════════════════════════════════
+           10. NOTIFIKASI
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-notif">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Notifikasi</h2>
+            <p>Pemberitahuan dan aktivitas sistem</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-secondary" onclick="markAllRead()">
+              <i class="ti ti-checks"></i> Tandai Semua Dibaca
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="notif-list">
+            <div class="empty-state">
+              <i class="ti ti-bell-off"></i>
+              <h4>Tidak ada notifikasi</h4>
+              <p>Aktivitas sistem akan muncul di sini secara otomatis.</p>
+            </div>
+          </div>
+        </div>
+      </div><!-- /notif -->
+
+
+      <!-- ══════════════════════════════════════
+           11. PROFIL
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-profil">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Profil Pemilik Kos</h2>
+            <p>Informasi akun dan identitas Anda</p>
+          </div>
+        </div>
+
+        <div class="g2" style="align-items:flex-start;max-width:820px">
+          <div class="card">
+            <div style="text-align:center;margin-bottom:22px">
+              <div class="avatar avatar-lg" id="profil-avatar"
+                   style="background:#4F46E5;margin:0 auto 12px">?</div>
+              <div style="font-size:17px;font-weight:800" id="profil-nama-display">Pemilik Kos</div>
+              <div style="font-size:12.5px;color:var(--text-muted)">Admin · Pemilik Kos</div>
+            </div>
+
+            <div class="section-title">Data Diri</div>
+            <div class="info-table">
+              <div class="info-row">
+                <span class="info-key">Nama Lengkap</span>
+                <span class="info-val" id="profil-nama">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Username</span>
+                <span class="info-val" id="profil-username">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Email</span>
+                <span class="info-val" id="profil-email">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">No. HP</span>
+                <span class="info-val" id="profil-hp">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Nama Kos</span>
+                <span class="info-val" id="profil-namakos">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Alamat Kos</span>
+                <span class="info-val" id="profil-alamat">–</span>
+              </div>
+            </div>
+
+            <div class="flex-end mt3">
+              <button class="btn btn-outline" onclick="openEditProfil()">
+                <i class="ti ti-edit"></i> Edit Profil
+              </button>
+              <button class="btn btn-primary" onclick="openUbahPassword()">
+                <i class="ti ti-lock"></i> Ubah Password
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card mb3">
+              <div class="section-title">Statistik</div>
+              <div class="info-table">
+                <div class="info-row">
+                  <span class="info-key">Total Penghuni</span>
+                  <span class="info-val" id="profil-stat-penghuni">0</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">Total Kamar</span>
+                  <span class="info-val" id="profil-stat-kamar">0</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">Total Transaksi</span>
+                  <span class="info-val" id="profil-stat-transaksi">0</span>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-success">
+              <i class="ti ti-shield-check"></i>
+              <div>Akun Anda aktif. Ubah password secara berkala untuk keamanan.</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /profil -->
+
+
+      <!-- ══════════════════════════════════════
+           12. PENGATURAN
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-pengaturan">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Pengaturan Sistem</h2>
+            <p>Konfigurasi tarif, denda, dan notifikasi</p>
+          </div>
+        </div>
+
+        <div style="max-width:580px;display:flex;flex-direction:column;gap:14px">
+
+          <!-- Tarif -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Tarif Kamar</div>
+              <button class="btn btn-sm btn-outline" onclick="openSetTarif()">
+                <i class="ti ti-edit"></i> Edit
+              </button>
+            </div>
+            <div class="info-table">
+              <div class="info-row">
+                <span class="info-key">Standar / Bulan</span>
+                <span class="info-val" id="set-standar">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">VIP / Bulan</span>
+                <span class="info-val" id="set-vip">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Ekonomi / Bulan</span>
+                <span class="info-val" id="set-ekonomi">–</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Denda -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Denda Keterlambatan</div>
+              <button class="btn btn-sm btn-outline" onclick="openSetDenda()">
+                <i class="ti ti-edit"></i> Edit
+              </button>
+            </div>
+            <div class="info-table">
+              <div class="info-row">
+                <span class="info-key">Denda per Hari</span>
+                <span class="info-val" id="set-denda">–</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Toleransi</span>
+                <span class="info-val" id="set-toleransi">–</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifikasi -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:4px">Notifikasi</div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Notifikasi Pembayaran</div>
+                <div class="settings-sub">Beri tahu saat penghuni melakukan pembayaran</div>
+              </div>
+              <div class="toggle on" id="toggle-notif-bayar"
+                   onclick="toggleNotif('notifPembayaran','toggle-notif-bayar')"></div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Pengingat Tunggakan</div>
+                <div class="settings-sub">Otomatis ingatkan penghuni yang menunggak</div>
+              </div>
+              <div class="toggle on" id="toggle-notif-tgg"
+                   onclick="toggleNotif('notifTunggakan','toggle-notif-tgg')"></div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Notifikasi Penghuni Baru</div>
+                <div class="settings-sub">Beri tahu saat penghuni baru ditambahkan</div>
+              </div>
+              <div class="toggle" id="toggle-notif-baru"
+                   onclick="toggleNotif('notifPenghuniKos','toggle-notif-baru')"></div>
+            </div>
+          </div>
+
+          <!-- Akun & Keamanan -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:4px">Akun &amp; Keamanan</div>
+            <div class="settings-row" onclick="openUbahPassword()">
+              <div>
+                <div class="settings-label">Ubah Password</div>
+                <div class="settings-sub">Disarankan setiap 3 bulan sekali</div>
+              </div>
+              <i class="ti ti-chevron-right s-arrow"></i>
+            </div>
+            <div class="settings-row" onclick="goPage('infobayar')">
+              <div>
+                <div class="settings-label">Rekening Pembayaran</div>
+                <div class="settings-sub">Kelola rekening yang ditampilkan ke penghuni</div>
+              </div>
+              <i class="ti ti-chevron-right s-arrow"></i>
+            </div>
+            <div class="settings-row" onclick="goPage('peraturan')">
+              <div>
+                <div class="settings-label">Peraturan Kos</div>
+                <div class="settings-sub">Atur peraturan yang berlaku untuk penghuni</div>
+              </div>
+              <i class="ti ti-chevron-right s-arrow"></i>
+            </div>
+          </div>
+
+          <button class="btn btn-danger" onclick="doLogout()">
+            <i class="ti ti-logout"></i> Logout dari Sistem
+          </button>
+        </div>
+      </div><!-- /pengaturan -->
+
+
+      <!-- ══════════════════════════════════════
+           13. INFO PEMBAYARAN
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-infobayar">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Informasi Pembayaran</h2>
+            <p>Rekening dan metode pembayaran yang tersedia untuk penghuni</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="tambahRekening()">
+              <i class="ti ti-plus"></i> Tambah Rekening
+            </button>
+          </div>
+        </div>
+
+        <div class="alert alert-info mb3">
+          <i class="ti ti-info-circle"></i>
+          <div>
+            Informasi rekening ini akan ditampilkan kepada penghuni saat membayar via transfer.
+            Pastikan semua data sudah benar dan aktif.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Bank / E-Wallet</th>
+                  <th>Atas Nama</th>
+                  <th>Nomor Rekening / HP</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-infobayar">
+                <tr>
+                  <td colspan="5" class="tbl-empty">
+                    <i class="ti ti-credit-card"></i>
+                    <p>Belum ada rekening. Tambahkan rekening untuk penghuni bisa transfer.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /infobayar -->
+
+
+      <!-- ══════════════════════════════════════
+           14. PERATURAN KOS
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-peraturan">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Peraturan Kos</h2>
+            <p>Tata tertib yang wajib dipatuhi seluruh penghuni</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="tambahPeraturan()">
+              <i class="ti ti-plus"></i> Tambah Peraturan
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="peraturan-list">
+          <div class="empty-state">
+            <i class="ti ti-clipboard-list"></i>
+            <h4>Belum ada peraturan</h4>
+            <p>Tambahkan peraturan kos untuk ditampilkan kepada penghuni.</p>
+          </div>
+        </div>
+      </div><!-- /peraturan -->
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- App JS -->
+<script src="assets/js/app.js"></script>
+
+<!-- Patch: extra functions called from HTML -->
+<script>
+// Render profil stats on page open
+const _origGoPage = goPage;
+goPage = function(id) {
+  _origGoPage(id);
+  if (id === 'profil') {
+    const pn = document.getElementById('profil-nama-display');
+    if (pn) pn.textContent = PROFIL.nama;
+    const ps = document.getElementById('profil-stat-penghuni');
+    if (ps) ps.textContent = DATA_PENGHUNI.length;
+    const pk = document.getElementById('profil-stat-kamar');
+    if (pk) pk.textContent = DATA_KAMAR.length;
+    const pt = document.getElementById('profil-stat-transaksi');
+    if (pt) pt.textContent = DATA_TRANSAKSI.length;
+  }
+  if (id === 'pengaturan') renderPengaturan();
+  // Update pills
+  updatePills();
+};
+
+function updatePills() {
+  const tw = DATA_TRANSFER ? DATA_TRANSFER.filter(t => t.status === 'Menunggu').length : 0;
+  const tg = DATA_PENGHUNI ? DATA_PENGHUNI.filter(p => p.status === 'Tunggakan').length : 0;
+  const nt = DATA_NOTIF ? DATA_NOTIF.filter(n => n.tipe === 'baru').length : 0;
+
+  ['pill-transfer','pill-tunggakan','pill-notif'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  const pt = document.getElementById('pill-transfer');
+  if (pt && tw > 0) { pt.textContent = tw; pt.style.display = ''; }
+  const pg = document.getElementById('pill-tunggakan');
+  if (pg && tg > 0) { pg.textContent = tg; pg.style.display = ''; }
+  const pn = document.getElementById('pill-notif');
+  if (pn && nt > 0) { pn.textContent = nt; pn.style.display = ''; }
+
+  // Topbar badge
+  const tnb = document.getElementById('topbar-notif-badge');
+  if (tnb) { tnb.textContent = nt; tnb.style.display = nt > 0 ? '' : 'none'; }
+  const mnb = document.getElementById('mobile-notif-badge');
+  if (mnb) { mnb.textContent = nt; }
+
+  // Topbar avatar
+  const ta = document.getElementById('topbar-avatar');
+  if (ta) { ta.textContent = (PROFIL && PROFIL.nama) ? initials(PROFIL.nama) : '?'; }
+  const tn = document.getElementById('topbar-user-name');
+  if (tn && PROFIL) tn.textContent = PROFIL.nama;
+}
+
+function kirimSemuaPengingat() {
+  const tg = DATA_PENGHUNI.filter(p => p.status === 'Tunggakan');
+  if (!tg.length) { toast('Tidak ada penghuni yang menunggak.', 'info'); return; }
+  tg.forEach(p => pushNotif(`Pengingat dikirim ke ${p.nama} (Kamar ${p.kamar})`, '#D97706'));
+  toast(`Pengingat dikirim ke ${tg.length} penghuni.`, 'success');
+  updatePills();
+}
+
+// Init topbar avatar on load
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('topbar-avatar');
+  if (ta && PROFIL) ta.textContent = initials(PROFIL.nama);
+  const tn = document.getElementById('topbar-user-name');
+  if (tn && PROFIL) tn.textContent = PROFIL.nama;
+  // Set cash tgl default
+  const ct = document.getElementById('cash-tgl');
+  if (ct) ct.value = new Date().toISOString().split('T')[0];
+  // Set pindah-keluar default
+  const pk = document.getElementById('pindah-keluar');
+  if (pk) pk.value = new Date().toISOString().split('T')[0];
+  // Set laporan bulan aktif
+  const lb = document.getElementById('lap-bulan-aktif');
+  if (lb) lb.textContent = new Date().toLocaleDateString('id-ID', {month:'long', year:'numeric'});
+  updatePills();
+});
+</script>
+
+</body>
+</html>

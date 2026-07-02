@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 44" fill="none">
+  <rect width="140" height="44" rx="10" fill="#4F46E5"/>
+  <path d="M12 32V18l9-7 9 7v14H12z" fill="white" opacity="0.92"/>
+  <path d="M25 32v-7h5v7" fill="#4F46E5"/>
+  <rect x="14" y="21" width="3.5" height="3.5" rx="0.6" fill="#4F46E5"/>
+  <rect x="19.5" y="21" width="3.5" height="3.5" rx="0.6" fill="#4F46E5"/>
+  <text x="36" y="28" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="white" letter-spacing="0.5">KOSKU</text>
+</svg>
